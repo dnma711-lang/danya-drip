@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Дрип Тапалка</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      margin: 0;
+      background-color: #121212;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .header {
+      text-align: center;
+      padding-top: 25px;
+      position: relative;
+      z-index: 30;
+    }
+    .gold-badge {
+      display: inline-block;
+      background: #2A2A2A;
+      padding: 10px 24px;
+      border-radius: 25px;
+      border: 2px solid #FFD700;
+      font-size: 24px;
+      font-weight: bold;
+      color: #FFD700;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+    }
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      color: #AAAAAA;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .photo-fix-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: #2C2C2E;
+      color: #AAA;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+    .reset-btn {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: #2C2C2E;
+      color: #FF453A;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+    .game-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .character-box {
+      position: relative;
+      width: 280px;
+      height: 370px;
+      transition: transform 0.06s ease;
+      cursor: pointer;
+      background: #1E1E1E;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid #333;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    .character-box:active {
+      transform: scale(0.93);
+    }
+    .character-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Всплывающие цифры при тапе */
+    .floating-text {
+      position: fixed;
+      color: #FFD700;
+      font-weight: 900;
+      font-size: 22px;
+      pointer-events: none;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      animation: floatUp 0.8s ease-out forwards;
+      z-index: 50;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-70px) scale(1.2); }
+    }
+
+    /* Шапка Макса Максакова (подогнана под первое фото) */
+    .maks-hat {
+      display: none;
+      position: absolute;
+      top: 85px;
+      left: 46%;
+      transform: translateX(-50%);
+      width: 95px;
+      height: 45px;
+      background: #1C1C1E;
+      border-radius: 45px 45px 0 0;
+      border-bottom: 10px solid #2C2C2E;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.7);
+      z-index: 15;
+    }
+    /* Дрип: Очки Thug Life */
+    .drip-glasses {
+      display: none;
+      position: absolute;
+      top: 132px;
+      left: 46%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 20px;
+      background: #000;
+      border: 2px solid #FFF;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 14;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.8);
+    }
+    .glass-glare {
+      width: 24px;
+      height: 4px;
+      background: white;
+      opacity: 0.85;
+    }
+    /* Дрип: Золотая цепь */
+    .drip-chain {
+      display: none;
+      position: absolute;
+      top: 195px;
+      left: 48%;
+      transform: translateX(-50%);
+      width: 95px;
+      height: 50px;
+      border: 5px dashed #FFD700;
+      border-top: none;
+      border-radius: 0 0 55px 55px;
+      z-index: 13;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .chain-pendant {
+      background: #FFD700;
+      color: #000;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 2px 6px;
+      border-radius: 50%;
+      margin-bottom: -12px;
+      border: 2px solid #B8860B;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.8);
+    }
+    /* Дрип: Худи / Зипка Supreme */
+    .drip-hoodie {
+      display: none;
+      position: absolute;
+      bottom: 0;
+      left: 48%;
+      transform: translateX(-50%);
+      width: 210px;
+      height: 155px;
+      background: linear-gradient(180deg, #D32F2F 0%, #8E0000 100%);
+      border-radius: 50px 50px 0 0;
+      z-index: 12;
+      justify-content: center;
+      align-items: center;
+      border-top: 4px solid #FF5252;
+      box-shadow: 0 -4px 12px rgba(0,0,0,0.6);
+    }
+    .supreme-box {
+      background: #FF0000;
+      color: white;
+      font-style: italic;
+      font-weight: 900;
+      padding: 4px 12px;
+      font-size: 16px;
+      letter-spacing: 1px;
+      border: 2px solid white;
+    }
+    /* Хлопушка */
+    .clapper {
+      display: none;
+      position: absolute;
+      bottom: 15px;
+      right: 12px;
+      font-size: 55px;
+      z-index: 20;
+    }
+    .hint {
+      color: #666;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .footer {
+      padding: 18px;
+    }
+    .shop-btn {
+      width: 100%;
+      background: #FF9500;
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(255, 149, 0, 0.3);
+    }
+    /* Модальное окно магазина */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 100;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .modal-content {
+      background: #1E1E1E;
+      border-radius: 25px 25px 0 0;
+      padding: 20px;
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      color: #AAA;
+      font-size: 24px;
+    }
+    .section-title {
+      color: #FFD700;
+      font-size: 17px;
+      font-weight: bold;
+      margin: 15px 0 8px;
+    }
+    .card {
+      background: #2C2C2E;
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+    .card-title { font-weight: bold; font-size: 15px; }
+    .card-desc { color: #AAA; font-size: 12px; margin-top: 3px; }
+    .buy-btn {
+      background: #34C759;
+      color: white;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      min-width: 80px;
+    }
+    .buy-btn.bought { background: #555; }
+    .donate-btn {
+      background: #007AFF;
+      color: white;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 13px;
+      min-width: 80px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <button class="reset-btn" onclick="resetProgress()">Сброс</button>
+    <label class="photo-fix-btn">
+      🖼 Сменить фото
+      <input type="file" accept="image/*" style="display:none" onchange="loadManualPhoto(event)">
+    </label>
+
+    <div class="gold-badge">🪙 <span id="gold">0</span></div>
+    <div class="stats-row">
+      <span>👆 +<span id="perTap">1</span> за тап</span>
+      <span>🤖 +<span id="autoSec">0</span>/сек</span>
+    </div>
+  </div>
+
+  <div class="game-area">
+    <div class="character-box" onclick="tapCharacter(event)">
+      <!-- Грузим первое фото (image_uwDCvT.png / photo1.jpg) -->
+      <img id="charImg" src="image_uwDCvT.png" class="character-img" alt="Персонаж" onerror="tryNextImagePath(this)">
+      
+      <div class="maks-hat" id="hatVisual">MAKS</div>
+      <div class="drip-glasses" id="glassesVisual">
+        <div class="glass-glare"></div>
+        <div class="glass-glare"></div>
+      </div>
+      <div class="drip-chain" id="chainVisual">
+        <div class="chain-pendant">$</div>
+      </div>
+      <div class="drip-hoodie" id="hoodieVisual">
+        <div class="supreme-box">SUPREME</div>
+      </div>
+      <div class="clapper" id="clapperVisual">🎉</div>
+    </div>
+    <div class="hint">Тапай по нему, чтобы фармить голду!</div>
+  </div>
+
+  <div class="footer">
+    <button class="shop-btn" onclick="openShop()">🛒 МАГАЗИН ДРИПА И ДОНАТ</button>
+  </div>
+
+  <div class="modal" id="shopModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 style="margin:0; font-size:20px;">Магазин</h2>
+        <button class="close-btn" onclick="closeShop()">✕</button>
+      </div>
+
+      <div class="section-title">Прокачка и Фарм</div>
+
+      <div class="card">
+        <div>
+          <div class="card-title">🎉 Хлопушка</div>
+          <div class="card-desc">Делает +5 голды за каждый тап</div>
+        </div>
+        <button class="buy-btn" id="btnClapper" onclick="buyItem('clapper', 500, 5)">500 🪙</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="card-title">🤖 Автокликер (Бот)</div>
+          <div class="card-desc">Фармит +10 голды каждую секунду</div>
+        </div>
+        <button class="buy-btn" id="btnAuto" onclick="buyItem('auto', 3000, 0)">3000 🪙</button>
+      </div>
+
+      <div class="section-title">Дрип-шмот (Надевается на фото)</div>
+
+      <div class="card">
+        <div>
+          <div class="card-title">🧢 Шапка Макса Максакова</div>
+          <div class="card-desc">Легендарная шапка +2 к тапу</div>
+        </div>
+        <button class="buy-btn" id="btnHat" onclick="buyItem('hat', 1000, 2)">1000 🪙</button>
+      </div>
+
